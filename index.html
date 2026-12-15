@@ -430,8 +430,18 @@
           <div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="b_fb850443650f436aa5c34690a_0c24b1e5a5" tabindex="-1" value=""></div>
           <button type="submit" class="btn btn-primary">Send me the checklist</button>
         </div>
-        <p class="fine">We'll email you a link to confirm, then the checklist. Unsubscribe anytime.</p>
+        <p class="fine">You'll get the checklist right away. We'll also email you to confirm your subscription. Unsubscribe anytime.</p>
+        <p class="fine" id="signup-error" role="alert" style="display:none;color:#B42318"></p>
       </form>
+      <div class="signup-done" id="signup-done" style="display:none" aria-live="polite">
+        <p class="eyebrow">Thanks</p>
+        <h3 style="font-size:26px;margin-bottom:12px">Here's your checklist.</h3>
+        <p style="color:var(--muted);margin-bottom:22px">Check your inbox for a short email to confirm your subscription.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="resources/lender-dfi-readiness-critical-15.pdf" target="_blank" rel="noopener">Download the critical 15 (PDF)</a>
+        </div>
+        <p style="margin-top:22px;font-size:15px">Want the full 56-point version and a walk-through of your gaps? <a href="https://calendar.app.google/HSSNP8V98cfGdmkx8" target="_blank" rel="noopener">Book a 30-minute call</a>.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -454,5 +464,27 @@
   </div>
 </footer>
 
+<script>
+(function(){
+  var form=document.querySelector('#checklist form.signup');
+  if(!form) return;
+  var done=document.getElementById('signup-done'), err=document.getElementById('signup-error');
+  function showDone(){form.style.display='none';done.style.display='block';}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=form.querySelector('input[name=EMAIL]').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Please enter a valid email address.';err.style.display='block';return;}
+    err.style.display='none';
+    var cb='mcCallback'+Date.now(), s=document.createElement('script');
+    var timer=setTimeout(function(){cleanup();showDone();},8000);
+    function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(x){window[cb]=undefined;}if(s.parentNode)s.parentNode.removeChild(s);}
+    window[cb]=function(r){cleanup();showDone();};
+    var params=new URLSearchParams(new FormData(form));params.set('c',cb);
+    s.src=form.action.replace('/post?','/post-json?')+'&'+params.toString();
+    s.onerror=function(){cleanup();showDone();};
+    document.body.appendChild(s);
+  });
+})();
+</script>
 </body>
 </html>
